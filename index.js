@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback } from "react";
+import { createRoot } from "react-dom/client";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
   Legend, ReferenceLine, ResponsiveContainer, BarChart, Bar, Cell
@@ -7,6 +8,22 @@ import {
 const STORAGE_KEY = "sunfood_env_monitor_v3";
 const LEGACY_STORAGE_KEY = "sunfood_env_monitor_v2";
 const REMOVED_YEAR_RE = /^256[2-5](-|$)/;
+
+const readStoredValue = async (key) => {
+  if (typeof window.storage?.get === "function") {
+    const result = await window.storage.get(key, true);
+    return result?.value ?? null;
+  }
+  return window.localStorage.getItem(key);
+};
+
+const writeStoredValue = async (key, value) => {
+  if (typeof window.storage?.set === "function") {
+    await window.storage.set(key, value, true);
+    return;
+  }
+  window.localStorage.setItem(key, value);
+};
 
 const stripRemovedYears = (dataset) => {
   const cleaned = JSON.parse(JSON.stringify(dataset));
@@ -238,19 +255,19 @@ export default function EnvDashboard() {
   useEffect(() => {
     const load = async () => {
       try {
-        const r = await window.storage.get(STORAGE_KEY, true);
-        if (r && r.value) {
-          setData(stripRemovedYears(JSON.parse(r.value)));
-          setSyncStatus("ok");
+        const stored = await readStoredValue(STORAGE_KEY);
+        if (stored) {
+          setData(stripRemovedYears(JSON.parse(stored)));
+          setSyncStatus(typeof window.storage?.get === "function" ? "ok" : "local");
           setLastSync(new Date());
           return;
         }
-        const legacy = await window.storage.get(LEGACY_STORAGE_KEY, true);
-        if (legacy && legacy.value) {
-          const migrated = stripRemovedYears(JSON.parse(legacy.value));
+        const legacy = await readStoredValue(LEGACY_STORAGE_KEY);
+        if (legacy) {
+          const migrated = stripRemovedYears(JSON.parse(legacy));
           setData(migrated);
-          await window.storage.set(STORAGE_KEY, JSON.stringify(migrated), true);
-          setSyncStatus("ok");
+          await writeStoredValue(STORAGE_KEY, JSON.stringify(migrated));
+          setSyncStatus(typeof window.storage?.set === "function" ? "ok" : "local");
           setLastSync(new Date());
         }
       } catch (e) { setSyncStatus("local"); }
@@ -263,8 +280,8 @@ export default function EnvDashboard() {
   const save = useCallback(async (nd) => {
     setData(nd);
     try {
-      await window.storage.set(STORAGE_KEY, JSON.stringify(nd), true);
-      setSyncStatus("ok");
+      await writeStoredValue(STORAGE_KEY, JSON.stringify(nd));
+      setSyncStatus(typeof window.storage?.set === "function" ? "ok" : "local");
       setLastSync(new Date());
     } catch (e) { setSyncStatus("local"); }
   }, []);
@@ -419,12 +436,12 @@ export default function EnvDashboard() {
           <div>
             <div style={S.label}>ระบบติดตามสภาพแวดล้อมการทำงาน</div>
             <div style={{ fontSize: 19, fontWeight: 700 }}>Environmental Monitoring Dashboard</div>
-            <div style={{ fontSize: 12, color: t.muted, marginTop: 2 }}>ซันฟู้ด กรุ๊ป — ตรวจประจำปี · แชร์เรียลไทม์</div>
+            <div style={{ fontSize: 12, color: t.muted, marginTop: 2 }}>ซันฟู้ด กรุ๊ป — ตรวจประจำปี · บันทึกข้อมูลในเบราว์เซอร์นี้</div>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
             <div style={{ fontSize: 11, color: syncStatus === "ok" ? t.success : t.muted, display: "flex", alignItems: "center", gap: 5 }}>
               <span style={{ width: 7, height: 7, borderRadius: "50%", background: syncStatus === "ok" ? t.success : t.muted, display: "inline-block" }} />
-              {syncStatus === "ok" ? `ซิงค์ ${lastSync?.toLocaleTimeString("th") || ""}` : "ออฟไลน์"}
+              {syncStatus === "ok" ? `ซิงค์ ${lastSync?.toLocaleTimeString("th") || ""}` : "บันทึกในเครื่อง"}
             </div>
             <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
               {Object.entries(THEMES).map(([k, th]) => (
@@ -736,3 +753,7 @@ export default function EnvDashboard() {
     </div>
   );
 }
+
+const rootElement = document.getElementById("root");
+if (!rootElement) throw new Error("Missing #root element");
+createRoot(rootElement).render(<EnvDashboard />);
