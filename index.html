@@ -47,12 +47,34 @@
       window.localStorage.setItem(key, value);
     };
 
-    const stripRemovedYears = (dataset) => {
+    const ensureYear2569 = (cat) => {
+      cat.years = cat.years || [];
+      const isHalfYear = cat.years.some((yr) => /^\d{4}-\d$/.test(yr));
+      const requiredYears = isHalfYear ? ["2569-1", "2569-2"] : ["2569"];
+      let added = false;
+
+      requiredYears.forEach((yr) => {
+        if (cat.years.includes(yr)) return;
+        cat.years.push(yr);
+        added = true;
+        (cat.params || []).forEach((p) => {
+          p.values = p.values || {};
+          if (!(yr in p.values)) p.values[yr] = null;
+        });
+      });
+
+      if (added) {
+        cat.years.sort();
+        cat.latestYear = cat.years[cat.years.length - 1] || "";
+      }
+    };
+
+    const normalizeDataset = (dataset) => {
       const cleaned = JSON.parse(JSON.stringify(dataset));
       Object.values(cleaned).forEach((co) => {
         Object.values(co.categories || {}).forEach((cat) => {
           cat.years = (cat.years || []).filter((yr) => !REMOVED_YEAR_RE.test(yr));
-          if (REMOVED_YEAR_RE.test(cat.latestYear || "")) {
+          if (!cat.years.includes(cat.latestYear)) {
             cat.latestYear = cat.years[cat.years.length - 1] || "";
           }
           (cat.params || []).forEach((p) => {
@@ -62,6 +84,7 @@
             });
             p.values = nextValues;
           });
+          ensureYear2569(cat);
         });
       });
       return cleaned;
@@ -240,7 +263,7 @@
       const [theme, setTheme] = useState("dark");
       const [company, setCompany] = useState("SFO");
       const [category, setCategory] = useState("สารเคมี");
-      const [data, setData] = useState(INITIAL_DATA);
+      const [data, setData] = useState(() => normalizeDataset(INITIAL_DATA));
       const [selectedIds, setSelectedIds] = useState(new Set());
       const [viewMode, setViewMode] = useState("both");
       const [showLatest, setShowLatest] = useState(false);
@@ -279,14 +302,14 @@
           try {
             const stored = await readStoredValue(STORAGE_KEY);
             if (stored) {
-              setData(stripRemovedYears(JSON.parse(stored)));
+              setData(normalizeDataset(JSON.parse(stored)));
               setSyncStatus(typeof window.storage?.get === "function" ? "ok" : "local");
               setLastSync(new Date());
               return;
             }
             const legacy = await readStoredValue(LEGACY_STORAGE_KEY);
             if (legacy) {
-              const migrated = stripRemovedYears(JSON.parse(legacy));
+              const migrated = normalizeDataset(JSON.parse(legacy));
               setData(migrated);
               await writeStoredValue(STORAGE_KEY, JSON.stringify(migrated));
               setSyncStatus(typeof window.storage?.set === "function" ? "ok" : "local");
@@ -390,7 +413,7 @@
       };
 
       const resetData = () => {
-        save(JSON.parse(JSON.stringify(INITIAL_DATA)));
+        save(normalizeDataset(INITIAL_DATA));
       };
 
       const css = `
