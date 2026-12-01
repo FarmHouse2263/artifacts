@@ -27,8 +27,7 @@
       Legend, ReferenceLine, ResponsiveContainer, BarChart, Bar, Cell
     } = window.Recharts;
 
-    const STORAGE_KEY = "sunfood_env_monitor_v3";
-    const LEGACY_STORAGE_KEY = "sunfood_env_monitor_v2";
+    const STORAGE_KEY = "sunfood_env_monitor_v4";
     const REMOVED_YEAR_RE = /^256[2-5](-|$)/;
 
     const readStoredValue = async (key) => {
@@ -49,6 +48,7 @@
 
     const ensureYear2569 = (cat) => {
       cat.years = cat.years || [];
+      if (cat.years.some((yr) => /^2569(-|$)/.test(yr))) return;
       const isHalfYear = cat.years.some((yr) => /^\d{4}-\d$/.test(yr));
       const requiredYears = isHalfYear ? ["2569-1", "2569-2"] : ["2569"];
       let added = false;
@@ -122,58 +122,135 @@
         name: "ซันฟู้ด อินเตอร์เนชั่นแนล จำกัด",
         categories: {
           "สารเคมี": {
-            years: ["2566", "2567", "2568"], latestYear: "2568",
+            years: ["2566","2567","2568","2569"], latestYear: "2569",
             params: [
-              { id: "sfo-c-01", dept: "PKG", location: "ยิงถุง 2", parameter: "MEK", unit: "ppm", standard: 200, values: { "2566": 0.21, "2567": 0.952, "2568": 0.174 } },
-              { id: "sfo-c-02", dept: "PKG", location: "ยิงถุง 2", parameter: "Methanol", unit: "ppm", standard: null, values: { "2566": 0.56, "2567": 0.05, "2568": 0.075 } },
-              { id: "sfo-c-03", dept: "PKG", location: "ยิงถุง 2", parameter: "IPA", unit: "ppm", standard: 400, values: { "2566": 0.71, "2567": 0.205, "2568": 0.115 } },
-              { id: "sfo-c-04", dept: "PKG", location: "ยิงถุง 2", parameter: "Ethanol", unit: "ppm", standard: 1000, values: { "2566": 0.66, "2567": 0.05, "2568": 0.067 } },
-              { id: "sfo-c-05", dept: "PKG", location: "ยิงถุง 6", parameter: "MEK", unit: "ppm", standard: 200, values: { "2566": 0.96, "2567": 0.842, "2568": 0.138 } },
-              { id: "sfo-c-06", dept: "PKG", location: "ยิงถุง 6", parameter: "Methanol", unit: "ppm", standard: null, values: { "2566": 0.88, "2567": 0.05, "2568": 0.079 } },
-              { id: "sfo-c-07", dept: "PKG", location: "ยิงถุง 6", parameter: "Ethanol", unit: "ppm", standard: 1000, values: { "2566": 1.21, "2567": 0.05, "2568": 0.08 } },
-              { id: "sfo-c-08", dept: "LAB", location: "หน้า HOOD", parameter: "Hexane", unit: "ppm", standard: 500, values: { "2566": 0.07, "2567": 0.05, "2568": 0.095 } },
-              { id: "sfo-c-09", dept: "LAB", location: "หน้า HOOD", parameter: "Acetone", unit: "ppm", standard: 1000, values: { "2566": 0.1, "2567": 0.153, "2568": 0.114 } },
-              { id: "sfo-c-10", dept: "OP", location: "Compressor Room", parameter: "Ammonia", unit: "ppm", standard: 50, values: { "2566": 0.01, "2567": 0.01, "2568": 0.05 } },
-              { id: "sfo-c-11", dept: "STO", location: "ห้องเก็บสารเคมี", parameter: "Phosphoric Acid", unit: "mg/m³", standard: 1, values: { "2566": 0.08, "2567": 0.01, "2568": 0.01 } },
-              { id: "sfo-c-12", dept: "STO", location: "ห้องเก็บสารเคมี", parameter: "Sodium Hydroxide", unit: "mg/m³", standard: 2, values: { "2566": 0.02, "2567": 0.1, "2568": 0.081 } },
-              { id: "sfo-c-13", dept: "ENG", location: "Shop EN", parameter: "Iron Oxide Fume", unit: "mg/m³", standard: null, values: { "2566": 0.14, "2567": 0.005, "2568": 0.001 } },
-              { id: "sfo-c-14", dept: "ENV", location: "ห้องคลอรีน", parameter: "Chlorine", unit: "ppm", standard: 1, values: { "2566": 0.11, "2567": 0.024, "2568": 0.01 } },
+              {"id":"sfo-c-01","dept":"PKG","location":"ยิงถุง 2","parameter":"MEK","unit":"ppm","standard":200,"values":{"2566":0.21,"2567":0.952,"2568":0.174,"2569":null}},
+              {"id":"sfo-c-02","dept":"PKG","location":"ยิงถุง 2","parameter":"Methanol","unit":"ppm","standard":null,"values":{"2566":0.56,"2567":0.05,"2568":0.075,"2569":null}},
+              {"id":"sfo-c-03","dept":"PKG","location":"ยิงถุง 2","parameter":"IPA","unit":"ppm","standard":400,"values":{"2566":0.71,"2567":0.205,"2568":0.115,"2569":null}},
+              {"id":"sfo-c-04","dept":"PKG","location":"ยิงถุง 2","parameter":"Ethanol","unit":"ppm","standard":1000,"values":{"2566":0.66,"2567":0.05,"2568":0.067,"2569":null}},
+              {"id":"sfo-c-05","dept":"PKG","location":"ยิงถุง 6","parameter":"MEK","unit":"ppm","standard":200,"values":{"2566":0.96,"2567":0.842,"2568":0.138,"2569":null}},
+              {"id":"sfo-c-06","dept":"PKG","location":"ยิงถุง 6","parameter":"Methanol","unit":"ppm","standard":null,"values":{"2566":0.88,"2567":0.05,"2568":0.079,"2569":null}},
+              {"id":"sfo-c-07","dept":"PKG","location":"ยิงถุง 6","parameter":"Ethanol","unit":"ppm","standard":1000,"values":{"2566":1.21,"2567":0.05,"2568":0.08,"2569":null}},
+              {"id":"sfo-c-08","dept":"LAB","location":"หน้า HOOD","parameter":"Hexane","unit":"ppm","standard":500,"values":{"2566":0.07,"2567":0.05,"2568":0.095,"2569":0.081}},
+              {"id":"sfo-c-09","dept":"LAB","location":"หน้า HOOD","parameter":"Acetone","unit":"ppm","standard":1000,"values":{"2566":0.1,"2567":0.153,"2568":0.114,"2569":0.106}},
+              {"id":"sfo-c-10","dept":"OP","location":"Compressor Room","parameter":"Ammonia","unit":"ppm","standard":50,"values":{"2566":0.01,"2567":0.01,"2568":0.05,"2569":0.019}},
+              {"id":"sfo-c-11","dept":"STO","location":"ห้องเก็บสารเคมี","parameter":"Phosphoric Acid","unit":"mg/m³","standard":1,"values":{"2566":0.08,"2567":0.01,"2568":0.01,"2569":null}},
+              {"id":"sfo-c-12","dept":"STO","location":"ห้องเก็บสารเคมี","parameter":"Sodium Hydroxide","unit":"mg/m³","standard":2,"values":{"2566":0.02,"2567":0.1,"2568":0.081,"2569":null}},
+              {"id":"sfo-c-14","dept":"ENV","location":"ห้องคลอรีน","parameter":"Chlorine","unit":"ppm","standard":1,"values":{"2566":0.11,"2567":0.024,"2568":0.01,"2569":null}},
+              {"id":"custom-1779431047641","dept":"PKG","location":"ยิงถุง 2","parameter":"Ethyl acetate","unit":" ppm ","standard":400,"values":{"2566":0.12,"2567":0.44,"2568":0.15,"2569":null}},
+              {"id":"custom-1779431091088","dept":"PKG","location":"ยิงถุง 2","parameter":"Acetone (CH3)2CO","unit":" ppm ","standard":1000,"values":{"2566":0.08,"2567":0.13,"2568":0.27,"2569":null}},
+              {"id":"custom-1779431124632","dept":"PKG","location":"ยิงถุง 6","parameter":"Isopropyl acohol (IPA)","unit":"ppm","standard":400,"values":{"2566":0.51,"2567":0.21,"2568":0.14,"2569":null}},
+              {"id":"custom-1779431151976","dept":"PKG","location":"ยิงถุง 6","parameter":"Ethyl acetate","unit":" ppm ","standard":400,"values":{"2566":0.13,"2567":0.22,"2568":0.12,"2569":null}},
+              {"id":"custom-1779431173752","dept":"PKG","location":"ยิงถุง 6","parameter":"Acetone (CH3)2CO","unit":" ppm ","standard":1000,"values":{"2566":0.1,"2567":0.1,"2568":0.24,"2569":null}},
+              {"id":"custom-1779431252136","dept":"PKG","location":"ยิงกล่อง","parameter":"Hydroquinone","unit":"mg/m3","standard":2,"values":{"2566":null,"2567":0.05,"2568":0.95,"2569":null}},
+              {"id":"custom-1779431327216","dept":"LAB","location":"ห้องซ่อมตาชั่ง","parameter":"Lead inorganic,as PB","unit":"mg/m3","standard":50,"values":{"2566":null,"2567":0.001,"2568":0.001,"2569":null}},
+              {"id":"custom-1779431350992","dept":"LAB","location":"ห้องเก็บสารเคมี","parameter":"Hexane","unit":" ppm ","standard":500,"values":{"2566":null,"2567":0.05,"2568":0.05,"2569":0.05}},
+              {"id":"custom-1779431386647","dept":"LAB","location":"ห้องเก็บสารเคมี","parameter":"Acetone","unit":" ppm ","standard":1000,"values":{"2566":null,"2567":0.05,"2568":0.05,"2569":0.05}},
+              {"id":"custom-1779431671751","dept":"ผลิต","location":"ฉีดล้างสายพาน/Unclean","parameter":"Sodium hydroxide","unit":" ppm ","standard":1,"values":{"2566":null,"2567":0.1,"2568":0.1,"2569":null}},
+              {"id":"custom-1779431721446","dept":"ผลิต","location":"ฉีดล้างสายพาน/clean","parameter":"Sodium hydroxide","unit":"mg/m3","standard":2,"values":{"2566":0.04,"2567":0.13,"2568":0.01,"2569":null}},
+              {"id":"custom-1779431748078","dept":"ผลิต","location":"ฉีดล้างสายพาน/clean","parameter":"Phosphoric Acid","unit":"mg/m3","standard":1,"values":{"2566":0.05,"2567":null,"2568":null,"2569":null}},
+              {"id":"custom-1779431777758","dept":"PACK","location":"จุดยิง QR code","parameter":"MEK","unit":" ppm ","standard":200,"values":{"2566":0.31,"2567":0.73,"2568":0.26,"2569":0.3}},
+              {"id":"custom-1779431797166","dept":"PACK","location":"จุดยิง QR code","parameter":"Acetone (CH3)2CO","unit":" ppm ","standard":1000,"values":{"2566":0.12,"2567":0.005,"2568":0.17,"2569":0.196}},
+              {"id":"custom-1779432714627","dept":"CS-LD","location":"จุดชาร์ตแบตโฟล์คลิฟท์","parameter":"Sulfuric acid","unit":"mg/m3","standard":1,"values":{"2566":null,"2567":0.01,"2568":0.01,"2569":null}},
+              {"id":"custom-1779432942539","dept":"STO","location":"ห้องเก็บสารเคมี","parameter":"Ethanol","unit":"ppm","standard":1000,"values":{"2566":0.66,"2567":0.05,"2568":0.05,"2569":null}},
+              {"id":"custom-1779432972251","dept":"STO","location":"ห้องเก็บสารเคมี","parameter":"Isopropyl acohol (IPA)","unit":"ppm","standard":400,"values":{"2566":0.51,"2567":0.05,"2568":0.05,"2569":null}},
+              {"id":"custom-1779432995578","dept":"STO","location":"ห้องเก็บสารเคมี","parameter":"Oxalic acid","unit":"mg/m3","standard":1,"values":{"2566":0.01,"2567":null,"2568":null,"2569":null}},
+              {"id":"custom-1779433021011","dept":"STO","location":"ห้องเก็บสารเคมี","parameter":"Hydrogen peroxide","unit":"ppm","standard":1,"values":{"2566":0.02,"2567":0.001,"2568":0.05,"2569":null}},
+              {"id":"custom-1779433042075","dept":"STO","location":"ห้องเก็บสารเคมี","parameter":"Acetic acid","unit":"ppm","standard":1000,"values":{"2566":0.26,"2567":null,"2568":-0.95,"2569":null}},
+              {"id":"custom-1779433065019","dept":"STO","location":"ห้องเก็บสารเคมี","parameter":"Propionic acid","unit":"ppm","standard":10,"values":{"2566":null,"2567":0.01,"2568":0.01,"2569":null}},
+              {"id":"custom-1779433091938","dept":"SAN","location":"ห้องแบ่งถ่ายสารเคมี","parameter":"Isopropyl acohol (IPA)","unit":"ppm","standard":400,"values":{"2566":null,"2567":0.24,"2568":-0.64,"2569":0.187}},
+              {"id":"custom-1779433118658","dept":"SAN","location":"ห้องแบ่งถ่ายสารเคมี","parameter":"Phosphoric Acid","unit":"mg/m3","standard":1,"values":{"2566":0.04,"2567":0.02,"2568":0.01,"2569":0.015}},
+              {"id":"custom-1779433137955","dept":"SAN","location":"ห้องแบ่งถ่ายสารเคมี","parameter":"Sodium Hydroxide","unit":"mg/m3","standard":2,"values":{"2566":0.03,"2567":0.17,"2568":0.01,"2569":0.1}},
+              {"id":"custom-1779433175938","dept":"SAN","location":"ห้องแบ่งถ่ายสารเคมี","parameter":"Acetic acid","unit":"ppm","standard":1000,"values":{"2566":0.28,"2567":0.07,"2568":0.09,"2569":0.085}},
+              {"id":"custom-1779433194922","dept":"SAN","location":"ห้องแบ่งถ่ายสารเคมี","parameter":"Hydrogen peroxide","unit":"ppm","standard":1,"values":{"2566":0.02,"2567":0,"2568":0.01,"2569":0.01}},
+              {"id":"custom-1779433215346","dept":"SAN","location":"ห้องแบ่งถ่ายสารเคมี","parameter":"Propionic acid","unit":"ppm","standard":10,"values":{"2566":null,"2567":0.01,"2568":0.01,"2569":0.01}},
+              {"id":"custom-1779433236354","dept":"SAN","location":"ห้องล้างเขียง-ถาด (เดิม)","parameter":"Sodium Hydroxide","unit":"mg/m3","standard":2,"values":{"2566":null,"2567":0.13,"2568":0.12,"2569":0.102}},
+              {"id":"custom-1779433260506","dept":"SAN","location":"ห้องล้างตะกร้า-โทรเลย์ (เดิม)","parameter":"Sodium Hydroxide","unit":"mg/m3","standard":2,"values":{"2566":null,"2567":0.17,"2568":0.1,"2569":0.114}},
+              {"id":"custom-1779433280914","dept":"SAN","location":"ห้องล้างเขียง-ถาด (ใหม่)","parameter":"Sodium Hydroxide","unit":"mg/m3","standard":2,"values":{"2566":null,"2567":0.17,"2568":0.1,"2569":0.108}},
+              {"id":"custom-1779433301930","dept":"SAN","location":"ห้องล้างตะกร้า-โทรเลย์ (ใหม่)","parameter":"Sodium Hydroxide","unit":"mg/m3","standard":2,"values":{"2566":null,"2567":0.13,"2568":0.09,"2569":0.118}},
+              {"id":"custom-1779433321938","dept":"LB","location":"ท้าย Plucker","parameter":"Hydrogen peroxide","unit":"ppm","standard":1,"values":{"2566":0.02,"2567":0.001,"2568":0.02,"2569":0.018}},
+              {"id":"custom-1779433336434","dept":"LB","location":"ท้าย Plucker","parameter":"Acetic acid","unit":"ppm","standard":1000,"values":{"2566":0.36,"2567":0.06,"2568":0.07,"2569":0.098}},
+              {"id":"custom-1779433353890","dept":"LB","location":"เติมสารล้างกล่องไก่","parameter":"Hydrogen peroxide","unit":"ppm","standard":1,"values":{"2566":0.02,"2567":0.001,"2568":0.02,"2569":0.024}},
+              {"id":"custom-1779433369321","dept":"LB","location":"เติมสารล้างกล่องไก่","parameter":"Acetic acid","unit":"ppm","standard":1000,"values":{"2566":0.31,"2567":0.08,"2568":0.06,"2569":0.105}},
+              {"id":"custom-1779433416809","dept":"ENE","location":"ใต้อาคาร","parameter":"Hydrogen Sulfide","unit":"ppm","standard":20,"values":{"2566":0.01,"2567":0.02,"2568":0.01,"2569":0.01}},
+              {"id":"custom-1779433434329","dept":"ENE","location":"หน้าอาคารวัตถุดิบ","parameter":"Hydrogen Sulfide","unit":"ppm","standard":20,"values":{"2566":0.01,"2567":0.06,"2568":0.02,"2569":0.01}},
+              {"id":"custom-1779433741616","dept":"LAB","location":"ห้องเก็บสารเคมี","parameter":"Acetonitrile","unit":"ppm","standard":40,"values":{"2566":null,"2567":0.05,"2568":0.05,"2569":0.05}},
+              {"id":"custom-1794186359229","dept":"Clean Zone","location":"ล้างไลน์","parameter":"Sodium hydroxide","unit":"ppm","standard":2,"values":{"2566":null,"2567":null,"2568":null,"2569":0.1}},
+              {"id":"custom-1794186618187","dept":"CS LD","location":"จุดชาร์จแบตโฟล์คลิฟต์","parameter":"Sulfuric acid","unit":"mg/m3","standard":1,"values":{"2566":null,"2567":null,"2568":null,"2569":0.0104}},
+              {"id":"custom-1794186811845","dept":"PKG","location":"เครื่องพิมพ์ถุง 4,5","parameter":"MEK","unit":"ppm","standard":200,"values":{"2566":null,"2567":null,"2568":null,"2569":0.185}},
+              {"id":"custom-1794187086452","dept":"PKG","location":"เครื่องพิมพ์ถุง 4,5","parameter":"IPA","unit":"ppm","standard":400,"values":{"2566":null,"2567":null,"2568":null,"2569":0.16}},
+              {"id":"custom-1794187158155","dept":"PKG","location":"เครื่องพิมพ์ถุง 4,5","parameter":"Ethanol","unit":"ppm","standard":1000,"values":{"2566":null,"2567":null,"2568":null,"2569":0.124}},
+              {"id":"custom-1794187239269","dept":"PKG","location":"เครื่องพิมพ์ถุง 4,5","parameter":"Ethyl acetate","unit":"ppm","standard":400,"values":{"2566":null,"2567":null,"2568":null,"2569":0.05}},
+              {"id":"custom-1794187300996","dept":"PKG","location":"เครื่องพิมพ์ถุง 4,5","parameter":"เครื่องพิมพ์ถุง 4,5","unit":"ppm","standard":1000,"values":{"2566":null,"2567":null,"2568":null,"2569":0.152}},
+              {"id":"custom-1794187361749","dept":"PKG","location":"เครื่องพิมพ์ถุง 4,5","parameter":"Methanol","unit":"ppm","standard":200,"values":{"2566":null,"2567":null,"2568":null,"2569":0.05}},
+              {"id":"custom-1794187470484","dept":"PKG","location":" เครื่องพิมพ์ถุง 8","parameter":"MEK","unit":"ppm","standard":200,"values":{"2566":null,"2567":null,"2568":null,"2569":0.211}},
+              {"id":"custom-1794187553731","dept":"PKG","location":"เครื่องพิมพ์ถุง 8","parameter":"IPA","unit":"ppm","standard":400,"values":{"2566":null,"2567":null,"2568":null,"2569":0.202}},
+              {"id":"custom-1794187611084","dept":"PKG","location":"เครื่องพิมพ์ถุง 8","parameter":"Ethanol","unit":"ppm","standard":1000,"values":{"2566":null,"2567":null,"2568":null,"2569":0.144}},
+              {"id":"custom-1794188158524","dept":"PKG","location":"เครื่องพิมพ์ถุง 8","parameter":"Ethyl acetate","unit":"ppm","standard":400,"values":{"2566":null,"2567":null,"2568":null,"2569":0.05}},
+              {"id":"custom-1794188309244","dept":"PKG","location":"เครื่องพิมพ์ถุง 8","parameter":"Acetone","unit":"ppm","standard":1000,"values":{"2566":null,"2567":null,"2568":null,"2569":0.196}},
+              {"id":"custom-1794188414268","dept":"PKG","location":"เครื่องพิมพ์ถุง 8","parameter":"Methanol","unit":"ppm","standard":200,"values":{"2566":null,"2567":null,"2568":null,"2569":0.05}},
+              {"id":"custom-1794188674085","dept":"Unclean","location":"ล้างไลน์","parameter":"Sodium hydroxide","unit":"mg/m3","standard":2,"values":{"2566":null,"2567":null,"2568":null,"2569":0.128}},
+              {"id":"custom-1794188881301","dept":"LB","location":"แขวนไก่","parameter":"Respirable Dust","unit":"mg/m3","standard":5,"values":{"2566":null,"2567":null,"2568":null,"2569":0.842}},
+              {"id":"custom-1794189120419","dept":"LB","location":"ลงกล่องไก่","parameter":"Respirable Dust","unit":"mg/m3","standard":5,"values":{"2566":null,"2567":null,"2568":null,"2569":0.961}},
+              {"id":"custom-1794191164499","dept":"ENG","location":"shop ENG","parameter":"Iron Oxide Fume","unit":"mg/m3","standard":10,"values":{"2566":0.14,"2567":0.005,"2568":0.001,"2569":0.001}},
+              {"id":"custom-1794192576971","dept":"ENG","location":" shop model R&D","parameter":"Iron fume","unit":"mg/m3","standard":10,"values":{"2566":null,"2567":null,"2568":null,"2569":0.001}},
+              {"id":"custom-1794192870354","dept":"ENE","location":"บ่อ Biogas 1","parameter":"Total Dust","unit":"mg/m3","standard":15,"values":{"2566":null,"2567":null,"2568":null,"2569":0.561}},
+              {"id":"custom-1794192902594","dept":"ENE","location":" บ่อ Biogas 1","parameter":"Hydrogen sulfide","unit":"mg/m3","standard":50,"values":{"2566":null,"2567":null,"2568":null,"2569":0.01}},
+              {"id":"custom-1794192941090","dept":"ENE","location":"บ่อ Biogas 4","parameter":"Hydrogen sulfide","unit":"ppm","standard":50,"values":{"2566":null,"2567":null,"2568":null,"2569":0.01}},
+              {"id":"custom-1794192984803","dept":"ENE","location":" บ่อ Biogas 4","parameter":"Total Dust","unit":"ppm","standard":15,"values":{"2566":null,"2567":null,"2568":null,"2569":0.496}},
             ]
           },
           "เสียง": {
-            years: ["2566", "2567"], latestYear: "2567",
+            years: ["2566","2567","2568","2569"], latestYear: "2569",
             params: [
-              { id: "sfo-n-01", dept: "OP", location: "Compressor Room4", parameter: "เสียงดัง 8hr", unit: "dBA", standard: 85, values: { "2566": 80, "2567": 91.8 } },
-              { id: "sfo-n-02", dept: "OP", location: "Compressor Room3", parameter: "เสียงดัง 8hr", unit: "dBA", standard: 85, values: { "2566": 81, "2567": 97 } },
-              { id: "sfo-n-03", dept: "SAN", location: "ห้องล้างเขียง-ถาด", parameter: "เสียงดัง 8hr", unit: "dBA", standard: 85, values: { "2566": 83, "2567": 71.3 } },
-              { id: "sfo-n-04", dept: "SAN", location: "ห้องล้างตะกร้า", parameter: "เสียงดัง 8hr", unit: "dBA", standard: 85, values: { "2566": 83, "2567": 89.6 } },
-              { id: "sfo-n-05", dept: "LB", location: "Plucker", parameter: "เสียงดัง 8hr", unit: "dBA", standard: 85, values: { "2566": 84, "2567": 88.5 } },
-              { id: "sfo-n-06", dept: "PACK", location: "จุดเทไก่", parameter: "เสียงดัง 8hr", unit: "dBA", standard: 85, values: { "2566": 81, "2567": 92.8 } },
-              { id: "sfo-n-07", dept: "EVI", location: "ต้มขาซี", parameter: "เสียงดัง 8hr", unit: "dBA", standard: 85, values: { "2566": 84, "2567": 92.8 } },
+              {"id":"sfo-n-01","dept":"OP","location":"Compressor Room4","parameter":"เสียงดัง 8hr","unit":"dBA","standard":85,"values":{"2566":80,"2567":91.8,"2568":null,"2569":81}},
+              {"id":"sfo-n-02","dept":"OP","location":"Compressor Room3","parameter":"เสียงดัง 8hr","unit":"dBA","standard":85,"values":{"2566":81,"2567":97,"2568":null,"2569":82}},
+              {"id":"sfo-n-03","dept":"SAN","location":"ห้องล้างเขียง-ถาด","parameter":"เสียงดัง 8hr","unit":"dBA","standard":85,"values":{"2566":83,"2567":71.3,"2568":87,"2569":95}},
+              {"id":"sfo-n-04","dept":"SAN","location":"ห้องล้างตะกร้า","parameter":"เสียงดัง 8hr","unit":"dBA","standard":85,"values":{"2566":83,"2567":89.6,"2568":87,"2569":96}},
+              {"id":"sfo-n-05","dept":"LB","location":"Plucker","parameter":"เสียงดัง 8hr","unit":"dBA","standard":85,"values":{"2566":84,"2567":88.5,"2568":92,"2569":94}},
+              {"id":"sfo-n-06","dept":"PACK","location":"จุดเทไก่","parameter":"เสียงดัง 8hr","unit":"dBA","standard":85,"values":{"2566":81,"2567":92.8,"2568":87,"2569":86}},
+              {"id":"sfo-n-07","dept":"EVI","location":"ต้มขาซี","parameter":"เสียงดัง 8hr","unit":"dBA","standard":85,"values":{"2566":84,"2567":92.8,"2568":90,"2569":87}},
+              {"id":"custom-1779425867352","dept":"SAN","location":"ห้องล้างเขียง-ถาด (ใหม่)","parameter":"เสียงดัง 8 hr","unit":"(dBA)","standard":85,"values":{"2566":84,"2567":86,"2568":81,"2569":85}},
+              {"id":"custom-1779425888760","dept":"SAN","location":"ห้องล้าง Trolley  (ใหม่)","parameter":"เสียงดัง 8 hr","unit":"(dBA)","standard":85,"values":{"2566":84,"2567":87,"2568":87,"2569":77}},
+              {"id":"custom-1779425909424","dept":"EVI","location":"Auto evis","parameter":"เสียงดัง 8 hr","unit":"(dBA)","standard":85,"values":{"2566":84,"2567":92.8,"2568":88,"2569":88}},
+              {"id":"custom-1779425937160","dept":"ENE","location":"DG","parameter":"เสียงดัง 8 hr","unit":"(dBA)","standard":85,"values":{"2566":84,"2567":84,"2568":84,"2569":84}},
+              {"id":"custom-1779426069967","dept":"OP","location":"Compressor Room4","parameter":"noise Does","unit":"(dBA)","standard":85,"values":{"2566":null,"2567":null,"2568":71.07,"2569":38}},
+              {"id":"custom-1779426095199","dept":"OP","location":"Compressor Room3","parameter":"noise Does","unit":"(dBA)","standard":85,"values":{"2566":null,"2567":null,"2568":73.66,"2569":53.7}},
+              {"id":"custom-1793936106932","dept":" Cut up ตัดแต่งสินค้าด้วยเครื่อง Deboner","location":"เครื่อง Deboner","parameter":"เสัยงดัง 8hr","unit":"(dBA)","standard":85,"values":{"2566":null,"2567":null,"2568":null,"2569":77}},
+              {"id":"custom-1794291612425","dept":"รอบรั้วโรงงาน","location":"รอบรั้วโรงงาน","parameter":"เสียงรบกวน(Noise Level)","unit":"dB(A)","standard":10,"values":{"2566":null,"2567":9.6,"2568":9.8,"2569":9.7}},
             ]
           },
           "ความร้อน": {
-            years: ["2566", "2567"], latestYear: "2567",
+            years: ["2566","2567","2568","2569"], latestYear: "2569",
             params: [
-              { id: "sfo-h-01", dept: "SAN", location: "ห้องซักผ้า Un Clean", parameter: "ความร้อน", unit: "°C", standard: 32, values: { "2566": 30.7, "2567": 31 } },
-              { id: "sfo-h-02", dept: "SAN", location: "ห้องซักผ้า Clean", parameter: "ความร้อน", unit: "°C", standard: 32, values: { "2566": 29.6, "2567": 29.5 } },
-              { id: "sfo-h-03", dept: "LB", location: "ต้มเลือด", parameter: "ความร้อน", unit: "°C", standard: 32, values: { "2566": 30.4, "2567": 31.4 } },
-              { id: "sfo-h-04", dept: "LB", location: "Plucker", parameter: "ความร้อน", unit: "°C", standard: 32, values: { "2566": 30.6, "2567": 31.7 } },
-              { id: "sfo-h-05", dept: "ENE", location: "DG", parameter: "ความร้อน", unit: "°C", standard: 32, values: { "2566": 31.6, "2567": 30.4 } },
-              { id: "sfo-h-06", dept: "NUT", location: "ทำกับข้าว", parameter: "ความร้อน", unit: "°C", standard: 32, values: { "2566": 31.2, "2567": 29.9 } },
+              {"id":"sfo-h-01","dept":"SAN","location":"ห้องซักผ้า Un Clean","parameter":"ความร้อน","unit":"°C","standard":32,"values":{"2566":30.7,"2567":31,"2568":30.9,"2569":29}},
+              {"id":"sfo-h-02","dept":"SAN","location":"ห้องซักผ้า Clean","parameter":"ความร้อน","unit":"°C","standard":32,"values":{"2566":29.6,"2567":29.5,"2568":30.5,"2569":29.7}},
+              {"id":"sfo-h-03","dept":"LB","location":"ต้มเลือด","parameter":"ความร้อน","unit":"°C","standard":32,"values":{"2566":30.4,"2567":31.4,"2568":30.6,"2569":30.4}},
+              {"id":"sfo-h-04","dept":"LB","location":"Plucker","parameter":"ความร้อน","unit":"°C","standard":32,"values":{"2566":30.6,"2567":31.7,"2568":29.1,"2569":30.7}},
+              {"id":"sfo-h-06","dept":"NUT","location":"ทำกับข้าว","parameter":"ความร้อน","unit":"°C","standard":32,"values":{"2566":31.2,"2567":29.9,"2568":30,"2569":30.5}},
+              {"id":"custom-1779425578145","dept":"Kinsun","location":"หน้าตู้อบ/ย่าง","parameter":"ความร้อน","unit":"องศาเซลเซียส","standard":32,"values":{"2566":null,"2567":null,"2568":null,"2569":null}},
+              {"id":"custom-1779425595617","dept":"SC","location":"ต้มหนัง","parameter":"ความร้อน","unit":"องศาเซลเซียส","standard":32,"values":{"2566":30.4,"2567":29.7,"2568":25.3,"2569":null}},
+              {"id":"custom-1794309360422","dept":"DG","location":"ห้องGebnerator","parameter":"ความร้อน","unit":"องศาเซลเซียส","standard":34,"values":{"2566":31.6,"2567":30.4,"2568":30.4,"2569":32.6}},
+              {"id":"custom-1794309751652","dept":"kinsun","location":"จุดงานไก่ต้มน้ำปลา","parameter":"ความร้อน","unit":"องศาเซลเซียส","standard":32,"values":{"2566":null,"2567":null,"2568":null,"2569":30.3}},
+              {"id":"custom-1794309791892","dept":"โรงครัว","location":"จุดหุงข้าว","parameter":"ความร้อน","unit":"องศาเซลเซียส","standard":32,"values":{"2566":null,"2567":null,"2568":null,"2569":33.2}},
             ]
           },
           "ปล่อง": {
-            years: ["2566", "2567", "2568"], latestYear: "2568",
+            years: ["2566","2567","2568","2569-1","2569-2"], latestYear: "2569-2",
             params: [
-              { id: "sfo-p-01", dept: "LAB", location: "ปล่องหมายเลข 1", parameter: "Sulfuric Acid", unit: "ppm", standard: 25, values: { "2566": 0.11, "2567": 0.01, "2568": 0.01 } },
-              { id: "sfo-p-02", dept: "LAB", location: "ปล่องหมายเลข 1", parameter: "n-Hexane", unit: "ppm", standard: null, values: { "2566": 0.06, "2567": 1.364, "2568": 0.073 } },
-              { id: "sfo-p-03", dept: "LAB", location: "ปล่องหมายเลข 1", parameter: "Acetone", unit: "ppm", standard: null, values: { "2566": 0.1, "2567": 0.78, "2568": 0.105 } },
-              { id: "sfo-p-04", dept: "ENE", location: "Generator BioGas 380kw", parameter: "TSP", unit: "mg/m³", standard: 320, values: { "2566": 16.11, "2567": 31.66, "2568": 31.74 } },
-              { id: "sfo-p-05", dept: "ENE", location: "Generator BioGas 380kw", parameter: "SO2", unit: "ppm", standard: 60, values: { "2566": 2.81, "2567": 8.11, "2568": 4.93 } },
-              { id: "sfo-p-06", dept: "ENE", location: "Generator BioGas 380kw", parameter: "NOx", unit: "ppm", standard: 200, values: { "2566": 1.41, "2567": 45.62, "2568": 44.73 } },
-              { id: "sfo-p-07", dept: "ENE", location: "Generator BioGas 1500kw", parameter: "TSP", unit: "mg/m³", standard: 320, values: { "2566": 12.51, "2567": 39.41, "2568": 42.23 } },
-              { id: "sfo-p-08", dept: "ENE", location: "Generator BioGas 1500kw", parameter: "NOx", unit: "ppm", standard: 200, values: { "2566": 1.25, "2567": 51.66, "2568": 106.07 } },
+              {"id":"sfo-p-01","dept":"LAB","location":"ปล่องหมายเลข 1","parameter":"Sulfuric Acid","unit":"ppm","standard":25,"values":{"2566":0.11,"2567":0.01,"2568":0.01,"2569-1":0.01,"2569-2":0.01}},
+              {"id":"sfo-p-02","dept":"LAB","location":"ปล่องหมายเลข 1","parameter":"n-Hexane","unit":"ppm","standard":null,"values":{"2566":0.06,"2567":1.364,"2568":0.073,"2569-1":0.095,"2569-2":0.095}},
+              {"id":"sfo-p-03","dept":"LAB","location":"ปล่องหมายเลข 1","parameter":"Acetone","unit":"ppm","standard":null,"values":{"2566":0.1,"2567":0.78,"2568":0.105,"2569-1":0.124,"2569-2":0.124}},
+              {"id":"sfo-p-04","dept":"ENE","location":"Generator BioGas 380kw","parameter":"TSP","unit":"mg/m³","standard":320,"values":{"2566":16.11,"2567":31.66,"2568":31.74,"2569-1":32.41,"2569-2":19.78}},
+              {"id":"sfo-p-05","dept":"ENE","location":"Generator BioGas 380kw","parameter":"SO2","unit":"ppm","standard":60,"values":{"2566":2.81,"2567":8.11,"2568":4.93,"2569-1":50.22,"2569-2":1}},
+              {"id":"sfo-p-06","dept":"ENE","location":"Generator BioGas 380kw","parameter":"NOx","unit":"ppm","standard":200,"values":{"2566":1.41,"2567":45.62,"2568":44.73,"2569-1":188.38,"2569-2":175.89}},
+              {"id":"sfo-p-07","dept":"ENE","location":"Generator BioGas 1500kw","parameter":"TSP","unit":"mg/m³","standard":320,"values":{"2566":12.51,"2567":39.41,"2568":42.23,"2569-1":17.72,"2569-2":70.17}},
+              {"id":"sfo-p-08","dept":"ENE","location":"Generator BioGas 1500kw","parameter":"NOx","unit":"ppm","standard":200,"values":{"2566":1.25,"2567":51.66,"2568":106.07,"2569-1":189.45,"2569-2":173.4}},
+              {"id":"custom-1779425208170","dept":"LAB","location":"ปล่องหมายเลข 1 (ปล่องตั้งตรง)","parameter":"Lead","unit":"ppm","standard":30,"values":{"2566":0.08,"2567":0.01,"2568":0.01,"2569-1":0.01,"2569-2":0.01}},
+              {"id":"custom-1779425234794","dept":"LAB","location":"ปล่องหมายเลข 1 (ปล่องตั้งตรง)","parameter":"Diethyl Ether","unit":"ppm","standard":null,"values":{"2566":0.09,"2567":0.235,"2568":0.05,"2569-1":0.05,"2569-2":0.05}},
+              {"id":"custom-1779425255346","dept":"LAB","location":"ปล่องหมายเลข 2 (ปล่องรูปตัวL)","parameter":"Diethyl Ether","unit":"ppm","standard":null,"values":{"2566":0.07,"2567":0.062,"2568":0.05,"2569-1":0.05,"2569-2":0.05}},
+              {"id":"custom-1794297471808","dept":"LAB ","location":" ปล่องหมายเลข 2 (ปล่องรูปตัวL)","parameter":"Hexane","unit":"ppm","standard":null,"values":{"2566":0.05,"2567":1.04,"2568":0.09,"2569-1":0.106,"2569-2":0.106}},
+              {"id":"custom-1794297498567","dept":"LAB","location":" ปล่องหมายเลข 2 (ปล่องรูปตัวL)","parameter":"Acetone","unit":"ppm","standard":null,"values":{"2566":0.11,"2567":0.53,"2568":0.14,"2569-1":0.261,"2569-2":0.261}},
             ]
           }
         }
@@ -182,43 +259,45 @@
         name: "ซันนี่ อินเตอร์ฟู้ด จำกัด",
         categories: {
           "สารเคมี": {
-            years: ["2566", "2567"], latestYear: "2567",
+            years: ["2566","2567","2568","2569"], latestYear: "2569",
             params: [
-              { id: "sni-c-01", dept: "PKL", location: "ยิงถุง", parameter: "MEK", unit: "ppm", standard: 200, values: { "2566": 0.21, "2567": 0.834 } },
-              { id: "sni-c-02", dept: "PKL", location: "ยิงถุง", parameter: "Methanol", unit: "ppm", standard: 200, values: { "2566": 0.18, "2567": 0.126 } },
-              { id: "sni-c-03", dept: "PKL", location: "ยิงถุง", parameter: "Ethyl alcohol", unit: "ppm", standard: 1000, values: { "2566": 0.26, "2567": 0.074 } },
-              { id: "sni-c-04", dept: "PKL", location: "ยิงกล่อง", parameter: "MEK", unit: "ppm", standard: 200, values: { "2566": 0.15, "2567": 1.018 } },
-              { id: "sni-c-05", dept: "PKL", location: "ยิงกล่อง", parameter: "Methanol", unit: "ppm", standard: 200, values: { "2566": 0.12, "2567": 0.102 } },
-              { id: "sni-c-06", dept: "PKL", location: "ยิงกล่อง", parameter: "Ethyl alcohol", unit: "ppm", standard: 1000, values: { "2566": 0.22, "2567": 0.085 } },
-              { id: "sni-c-07", dept: "PKL", location: "ยิงกล่อง", parameter: "Acetone", unit: "ppm", standard: 1000, values: { "2566": 0.05, "2567": 0.246 } },
+              {"id":"sni-c-01","dept":"PKL","location":"ยิงถุง","parameter":"MEK","unit":"ppm","standard":200,"values":{"2566":0.21,"2567":0.834,"2568":0.346,"2569":0.214}},
+              {"id":"sni-c-02","dept":"PKL","location":"ยิงถุง","parameter":"Methanol","unit":"ppm","standard":200,"values":{"2566":0.18,"2567":0.126,"2568":0.094,"2569":0.05}},
+              {"id":"sni-c-03","dept":"PKL","location":"ยิงถุง","parameter":"Ethyl alcohol","unit":"ppm","standard":1000,"values":{"2566":0.26,"2567":0.074,"2568":0.117,"2569":0.096}},
+              {"id":"sni-c-04","dept":"PKL","location":"ยิงกล่อง","parameter":"MEK","unit":"ppm","standard":200,"values":{"2566":0.15,"2567":1.018,"2568":0.42,"2569":0.229}},
+              {"id":"sni-c-05","dept":"PKL","location":"ยิงกล่อง","parameter":"Methanol","unit":"ppm","standard":200,"values":{"2566":0.12,"2567":0.102,"2568":0.103,"2569":0.074}},
+              {"id":"sni-c-06","dept":"PKL","location":"ยิงกล่อง","parameter":"Ethyl alcohol","unit":"ppm","standard":1000,"values":{"2566":0.22,"2567":0.085,"2568":0.081,"2569":0.114}},
+              {"id":"sni-c-07","dept":"PKL","location":"ยิงกล่อง","parameter":"Acetone","unit":"ppm","standard":1000,"values":{"2566":0.05,"2567":0.246,"2568":0.152,"2569":0.125}},
+              {"id":"custom-1779424953075","dept":"SANF","location":"ห้องล้างฝั่ง Low","parameter":"Sodium Hydroxide","unit":"ppm","standard":2,"values":{"2566":null,"2567":null,"2568":0.193,"2569":0.102}},
             ]
           },
           "ฝุ่น": {
-            years: ["2566", "2567"], latestYear: "2567",
+            years: ["2566","2567","2568","2569"], latestYear: "2569",
             params: [
-              { id: "sni-d-01", dept: "PRC", location: "ร่อนแป้ง", parameter: "Respirable Dust", unit: "ppm", standard: 5, values: { "2566": 0.26, "2567": 0.02 } },
+              {"id":"sni-d-01","dept":"PRC","location":"ร่อนแป้ง","parameter":"Respirable Dust","unit":"ppm","standard":5,"values":{"2566":0.26,"2567":0.02,"2568":0.977,"2569":0.742}},
             ]
           },
           "ความร้อน": {
-            years: ["2566", "2567"], latestYear: "2567",
+            years: ["2566","2567","2568","2569"], latestYear: "2569",
             params: [
-              { id: "sni-h-01", dept: "PRC", location: "เครื่อง Fry", parameter: "ความร้อน", unit: "°C", standard: 32, values: { "2566": 30.9, "2567": 30.5 } },
+              {"id":"sni-h-01","dept":"PRC","location":"เครื่อง Fry","parameter":"ความร้อน","unit":"°C","standard":32,"values":{"2566":30.9,"2567":30.5,"2568":25.7,"2569":29.7}},
             ]
           },
           "เสียง": {
-            years: ["2566", "2567"], latestYear: "2567",
+            years: ["2566","2567","2568","2569"], latestYear: "2569",
             params: [
-              { id: "sni-n-01", dept: "OP", location: "Compressor Room2", parameter: "เสียงดัง 8hr", unit: "dBA", standard: 85, values: { "2566": 82, "2567": 88 } },
+              {"id":"sni-n-01","dept":"OP","location":"Compressor Room2","parameter":"เสียงดัง 8hr","unit":"dBA","standard":85,"values":{"2566":82,"2567":88,"2568":88,"2569":96}},
             ]
           },
           "ปล่อง": {
-            years: ["2566", "2567"], latestYear: "2567",
+            years: ["2566","2567","2568","2569"], latestYear: "2569",
             params: [
-              { id: "sni-p-01", dept: "SNI", location: "Fride: ปล่องหมายเลข1", parameter: "TSP", unit: "mg/m³", standard: 400, values: { "2566": 21.773, "2567": 4 } },
-              { id: "sni-p-02", dept: "SNI", location: "Fride: ปล่องหมายเลข1", parameter: "CO", unit: "ppm", standard: 870, values: { "2566": 0.01, "2567": 1 } },
-              { id: "sni-p-03", dept: "SNI", location: "Hot oil", parameter: "TSP", unit: "mg/m³", standard: 240, values: { "2566": 15.61, "2567": 28.5 } },
-              { id: "sni-p-04", dept: "SNI", location: "Hot oil", parameter: "SO2", unit: "ppm", standard: 950, values: { "2566": 74.43, "2567": 54 } },
-              { id: "sni-p-05", dept: "SNI", location: "Hot oil", parameter: "NO2", unit: "ppm", standard: 200, values: { "2566": 133.77, "2567": 24 } },
+              {"id":"sni-p-01","dept":"SNI","location":"Fride: ปล่องหมายเลข1","parameter":"TSP","unit":"mg/m³","standard":400,"values":{"2566":21.773,"2567":4,"2568":0.312,"2569":3.614}},
+              {"id":"sni-p-02","dept":"SNI","location":"Fride: ปล่องหมายเลข1","parameter":"CO","unit":"ppm","standard":870,"values":{"2566":0.01,"2567":1,"2568":1,"2569":1}},
+              {"id":"sni-p-03","dept":"SNI","location":"Hot oil","parameter":"TSP","unit":"mg/m³","standard":240,"values":{"2566":15.61,"2567":28.5,"2568":31.22,"2569":28.614}},
+              {"id":"sni-p-04","dept":"SNI","location":"Hot oil","parameter":"SO2","unit":"ppm","standard":950,"values":{"2566":74.43,"2567":54,"2568":344,"2569":412}},
+              {"id":"sni-p-05","dept":"SNI","location":"Hot oil","parameter":"NO2","unit":"ppm","standard":200,"values":{"2566":133.77,"2567":24,"2568":153,"2569":159}},
+              {"id":"custom-1779424675204","dept":"SNI","location":"Fride :  ปล่องหมายเลข1","parameter":"oil mist","unit":"mg/m3","standard":null,"values":{"2566":0.7,"2567":0.33,"2568":0.016,"2569":0.106}},
             ]
           }
         }
@@ -227,32 +306,32 @@
         name: "ซันเรนเดอร์ริ่ง จำกัด",
         categories: {
           "ฝุ่น": {
-            years: ["2566", "2567", "2568"], latestYear: "2568",
+            years: ["2566","2567","2568","2569"], latestYear: "2569",
             params: [
-              { id: "srn-d-01", dept: "SRN", location: "บริเวณ Boiler", parameter: "Total Dust", unit: "ppm", standard: 15, values: { "2566": 1.88, "2567": 0.004, "2568": 1.025 } },
-              { id: "srn-d-02", dept: "SRN", location: "ห้องเก็บไม้สับ", parameter: "Respirable Dust", unit: "ppm", standard: 5, values: { "2566": 0.18, "2567": 0.008, "2568": 0.977 } },
-              { id: "srn-d-03", dept: "SRN", location: "บรรจุขนไก่ป่น", parameter: "Respirable Dust", unit: "ppm", standard: 5, values: { "2566": 0.28, "2567": 0.005, "2568": 0.891 } },
+              {"id":"srn-d-01","dept":"SRN","location":"บริเวณ Boiler","parameter":"Total Dust","unit":"ppm","standard":15,"values":{"2566":1.88,"2567":0.004,"2568":1.025,"2569":1.036}},
+              {"id":"srn-d-02","dept":"SRN","location":"ห้องเก็บไม้สับ","parameter":"Respirable Dust","unit":"ppm","standard":5,"values":{"2566":0.18,"2567":0.008,"2568":0.977,"2569":0.551}},
+              {"id":"srn-d-03","dept":"SRN","location":"บรรจุขนไก่ป่น","parameter":"Respirable Dust","unit":"ppm","standard":5,"values":{"2566":0.28,"2567":0.005,"2568":0.891,"2569":0.106}},
             ]
           },
           "เสียง": {
-            years: ["2566", "2567", "2568"], latestYear: "2568",
+            years: ["2566","2567","2568","2569"], latestYear: "2569",
             params: [
-              { id: "srn-n-01", dept: "SRN", location: "บริเวณ Boiler", parameter: "เสียงดัง 8hr", unit: "dBA", standard: 85, values: { "2566": 83, "2567": 84, "2568": 96 } },
-              { id: "srn-n-02", dept: "SRN", location: "บรรจุขนไก่ป่น", parameter: "Noise Dose", unit: "dBA", standard: 85, values: { "2566": null, "2567": 80, "2568": 74.1 } },
+              {"id":"srn-n-01","dept":"SRN","location":"บริเวณ Boiler","parameter":"เสียงดัง 8hr","unit":"dBA","standard":85,"values":{"2566":83,"2567":84,"2568":96,"2569":88}},
+              {"id":"srn-n-02","dept":"SRN","location":"บรรจุขนไก่ป่น","parameter":"Noise Dose","unit":"dBA","standard":85,"values":{"2566":null,"2567":80,"2568":74.1,"2569":72}},
             ]
           },
           "ปล่อง": {
-            years: ["2566-1", "2566-2", "2567-1", "2567-2", "2568-1", "2568-2"], latestYear: "2568-2",
+            years: ["2566-1","2566-2","2567-1","2567-2","2568-1","2568-2","2569"], latestYear: "2569",
             params: [
-              { id: "srn-p-01", dept: "SRN", location: "Boiler No.1 (10TON)", parameter: "ความทึบแสง", unit: "%", standard: 10, values: { "2566-1": 5, "2566-2": 5, "2567-1": 5, "2567-2": 5.79, "2568-1": 85.79, "2568-2": 5.8 } },
-              { id: "srn-p-02", dept: "SRN", location: "Boiler No.1 (10TON)", parameter: "TSP", unit: "mg/m³", standard: 320, values: { "2566-1": 19.61, "2566-2": 32.71, "2567-1": 48.76, "2567-2": 51.66, "2568-1": 56.24, "2568-2": 118.68 } },
-              { id: "srn-p-03", dept: "SRN", location: "Boiler No.1 (10TON)", parameter: "SO2", unit: "ppm", standard: 60, values: { "2566-1": 8.11, "2566-2": 0.01, "2567-1": 5.35, "2567-2": 7.93, "2568-1": 0.01, "2568-2": 22.51 } },
-              { id: "srn-p-04", dept: "SRN", location: "Boiler No.1 (10TON)", parameter: "NO2", unit: "ppm", standard: 200, values: { "2566-1": 15.62, "2566-2": 10.32, "2567-1": 32.08, "2567-2": 89.85, "2568-1": 160.08, "2568-2": 84.41 } },
-              { id: "srn-p-05", dept: "SRN", location: "Boiler No.1 (10TON)", parameter: "CO", unit: "ppm", standard: 690, values: { "2566-1": 481.03, "2566-2": 419.75, "2567-1": 481.15, "2567-2": 414.89, "2568-1": 263.55, "2568-2": 478.34 } },
-              { id: "srn-p-06", dept: "SRN", location: "Boiler No.2 (18TON)", parameter: "TSP", unit: "mg/m³", standard: 320, values: { "2566-1": 28.11, "2566-2": 26.11, "2567-1": 18.12, "2567-2": 19.11, "2568-1": 48.56, "2568-2": 57.09 } },
-              { id: "srn-p-07", dept: "SRN", location: "Boiler No.2 (18TON)", parameter: "SO2", unit: "ppm", standard: 60, values: { "2566-1": 12.11, "2566-2": 1.74, "2567-1": 6.32, "2567-2": 0.01, "2568-1": 0.01, "2568-2": 2.87 } },
-              { id: "srn-p-08", dept: "SRN", location: "Boiler No.2 (18TON)", parameter: "NO2", unit: "ppm", standard: 200, values: { "2566-1": 80.39, "2566-2": 103.21, "2567-1": 78.98, "2567-2": 117.73, "2568-1": 115.67, "2568-2": 43.08 } },
-              { id: "srn-p-09", dept: "SRN", location: "Boiler No.2 (18TON)", parameter: "CO", unit: "ppm", standard: 690, values: { "2566-1": 422.02, "2566-2": 558.96, "2567-1": 123.2, "2567-2": 74.35, "2568-1": 260.26, "2568-2": 292.93 } },
+              {"id":"srn-p-01","dept":"SRN","location":"Boiler No.1 (10TON)","parameter":"ความทึบแสง","unit":"%","standard":10,"values":{"2569":5.41,"2566-1":5,"2566-2":5,"2567-1":5,"2567-2":5.79,"2568-1":5.79,"2568-2":5.8}},
+              {"id":"srn-p-02","dept":"SRN","location":"Boiler No.1 (10TON)","parameter":"TSP","unit":"mg/m³","standard":320,"values":{"2569":59.18,"2566-1":19.61,"2566-2":32.71,"2567-1":48.76,"2567-2":51.66,"2568-1":56.24,"2568-2":118.68}},
+              {"id":"srn-p-03","dept":"SRN","location":"Boiler No.1 (10TON)","parameter":"SO2","unit":"ppm","standard":60,"values":{"2569":1,"2566-1":8.11,"2566-2":0.01,"2567-1":5.35,"2567-2":7.93,"2568-1":0.01,"2568-2":22.51}},
+              {"id":"srn-p-04","dept":"SRN","location":"Boiler No.1 (10TON)","parameter":"NO2","unit":"ppm","standard":200,"values":{"2569":134.69,"2566-1":15.62,"2566-2":10.32,"2567-1":32.08,"2567-2":89.85,"2568-1":160.08,"2568-2":84.41}},
+              {"id":"srn-p-05","dept":"SRN","location":"Boiler No.1 (10TON)","parameter":"CO","unit":"ppm","standard":690,"values":{"2569":255.91,"2566-1":481.03,"2566-2":419.75,"2567-1":481.15,"2567-2":414.89,"2568-1":263.55,"2568-2":478.34}},
+              {"id":"srn-p-06","dept":"SRN","location":"Boiler No.2 (18TON)","parameter":"TSP","unit":"mg/m³","standard":320,"values":{"2569":61.71,"2566-1":28.11,"2566-2":26.11,"2567-1":18.12,"2567-2":19.11,"2568-1":48.56,"2568-2":57.09}},
+              {"id":"srn-p-07","dept":"SRN","location":"Boiler No.2 (18TON)","parameter":"SO2","unit":"ppm","standard":60,"values":{"2569":1,"2566-1":12.11,"2566-2":1.74,"2567-1":6.32,"2567-2":0.01,"2568-1":0.01,"2568-2":2.87}},
+              {"id":"srn-p-08","dept":"SRN","location":"Boiler No.2 (18TON)","parameter":"NO2","unit":"ppm","standard":200,"values":{"2569":147.93,"2566-1":80.39,"2566-2":103.21,"2567-1":78.98,"2567-2":117.73,"2568-1":115.67,"2568-2":43.08}},
+              {"id":"srn-p-09","dept":"SRN","location":"Boiler No.2 (18TON)","parameter":"CO","unit":"ppm","standard":690,"values":{"2569":295.86,"2566-1":422.02,"2566-2":558.96,"2567-1":123.2,"2567-2":74.35,"2568-1":260.26,"2568-2":292.93}},
             ]
           }
         }
@@ -304,15 +383,6 @@
             if (stored) {
               setData(normalizeDataset(JSON.parse(stored)));
               setSyncStatus(typeof window.storage?.get === "function" ? "ok" : "local");
-              setLastSync(new Date());
-              return;
-            }
-            const legacy = await readStoredValue(LEGACY_STORAGE_KEY);
-            if (legacy) {
-              const migrated = normalizeDataset(JSON.parse(legacy));
-              setData(migrated);
-              await writeStoredValue(STORAGE_KEY, JSON.stringify(migrated));
-              setSyncStatus(typeof window.storage?.set === "function" ? "ok" : "local");
               setLastSync(new Date());
             }
           } catch (e) { setSyncStatus("local"); }
