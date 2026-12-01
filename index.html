@@ -21,7 +21,7 @@
 <body>
   <div id="root"></div>
   <script type="text/babel" data-presets="react">
-    const { useState, useEffect, useCallback, useRef } = React;
+    const { useState, useEffect, useCallback } = React;
     const {
       LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
       Legend, ReferenceLine, ResponsiveContainer, BarChart, Bar, Cell
@@ -277,7 +277,6 @@
       const [syncStatus, setSyncStatus] = useState("local");
       const [lastSync, setLastSync] = useState(null);
       const [confirmDelete, setConfirmDelete] = useState(null);
-      const importInputRef = useRef(null);
 
       const t = THEMES[theme];
       const companyInfo = data[company];
@@ -415,38 +414,6 @@
 
       const resetData = () => {
         save(normalizeDataset(INITIAL_DATA));
-      };
-
-      const exportJson = () => {
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "sunfood_env_data.json";
-        a.click();
-        URL.revokeObjectURL(url);
-      };
-
-      const importJson = (event) => {
-        const file = event.target.files?.[0];
-        event.target.value = "";
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const parsed = JSON.parse(String(reader.result || ""));
-            if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || !Object.values(parsed).some(co => co && typeof co.categories === "object")) {
-              window.alert("รูปแบบไฟล์ JSON ไม่ถูกต้อง");
-              return;
-            }
-            const normalized = normalizeDataset(parsed);
-            save(normalized);
-            window.alert("นำเข้าข้อมูลเรียบร้อยแล้ว");
-          } catch (e) {
-            window.alert("ไม่สามารถอ่านไฟล์ JSON ได้");
-          }
-        };
-        reader.readAsText(file);
       };
 
       const css = `
@@ -759,15 +726,8 @@
               </div>
             )}
 
-            {/* BACKUP & RESET */}
-            <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
-              <button className="btn btn-ghost" onClick={exportJson} style={{ fontSize: 11, opacity: .75 }}>
-                📤 Export JSON
-              </button>
-              <button className="btn btn-ghost" onClick={() => importInputRef.current?.click()} style={{ fontSize: 11, opacity: .75 }}>
-                📥 Import JSON
-              </button>
-              <input ref={importInputRef} type="file" accept=".json,application/json" onChange={importJson} style={{ display: "none" }} />
+            {/* RESET */}
+            <div style={{ textAlign: "center", marginTop: 10 }}>
               <button className="btn btn-ghost" onClick={() => { if (window.confirm("รีเซ็ตข้อมูลทั้งหมดเป็นค่าเริ่มต้น?")) resetData(); }} style={{ fontSize: 11, opacity: .5 }}>
                 🔄 รีเซ็ตข้อมูล (ค่าเริ่มต้น)
               </button>
