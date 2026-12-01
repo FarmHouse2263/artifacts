@@ -16,6 +16,8 @@
   <script src="https://unpkg.com/react-is@18.3.1/umd/react-is.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/recharts@2.12.7/umd/Recharts.js" crossorigin></script>
   <script src="https://unpkg.com/@babel/standalone@7.26.5/babel.min.js" crossorigin></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js" crossorigin></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js" crossorigin></script>
 </head>
 
 <body>
@@ -28,7 +30,50 @@
     } = window.Recharts;
 
     const STORAGE_KEY = "sunfood_env_monitor_v4";
+    const FIREBASE_CFG_STORAGE_KEY = "sunfood_firebase_config_v1";
     const REMOVED_YEAR_RE = /^256[2-5](-|$)/;
+
+    // วางค่า firebaseConfig จาก Firebase Console ตรงนี้ แล้ว push/deploy แค่ครั้งเดียว
+    // หลังจากนั้นการแก้ไข/เพิ่มข้อมูลทั้งหมดบนหน้าเว็บจะซิงค์อัตโนมัติทุกเครื่องโดยไม่ต้อง push อีก
+    const FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+    const FIRESTORE_DOC_PATH = "env_monitor/sunfood_v4";
+
+    const getActiveFirebaseConfig = () => {
+      if (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId) return FIREBASE_CONFIG;
+      try {
+        const raw = window.localStorage.getItem(FIREBASE_CFG_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed?.apiKey && parsed?.projectId ? parsed : null;
+      } catch (e) {
+        return null;
+      }
+    };
+
+    const parseFirebaseSnippet = (text) => {
+      const keys = ["apiKey", "authDomain", "projectId", "storageBucket", "messagingSenderId", "appId"];
+      const cfg = {};
+      keys.forEach((k) => {
+        const m = text.match(new RegExp(`["']?${k}["']?\\s*:\\s*["']([^"']+)["']`));
+        if (m) cfg[k] = m[1].trim();
+      });
+      return cfg.apiKey && cfg.projectId ? cfg : null;
+    };
+
+    const getFirestoreDoc = (cfg) => {
+      if (!cfg?.apiKey || !cfg?.projectId || !window.firebase?.firestore) return null;
+      const app = window.firebase.apps?.length
+        ? window.firebase.app()
+        : window.firebase.initializeApp(cfg);
+      return app.firestore().doc(FIRESTORE_DOC_PATH);
+    };
 
     const readStoredValue = async (key) => {
       if (typeof window.storage?.get === "function") {
@@ -356,6 +401,10 @@
       const [syncStatus, setSyncStatus] = useState("local");
       const [lastSync, setLastSync] = useState(null);
       const [confirmDelete, setConfirmDelete] = useState(null);
+      const [showFbModal, setShowFbModal] = useState(false);
+      const [fbSnippet, setFbSnippet] = useState("");
+      const [fbError, setFbError] = useState("");
+      const [fbConfig, setFbConfig] = useState(() => getActiveFirebaseConfig());
 
       const t = THEMES[theme];
       const companyInfo = data[company];
@@ -377,29 +426,88 @@
       }, [company, category]);
 
       useEffect(() => {
-        const load = async () => {
+        let alive = true;
+        let unsubscribe = null;
+
+        const init = async () => {
           try {
-            const stored = await readStoredValue(STORAGE_KEY);
-            if (stored) {
-              setData(normalizeDataset(JSON.parse(stored)));
-              setSyncStatus(typeof window.storage?.get === "function" ? "ok" : "local");
-              setLastSync(new Date());
+            const cached = await readStoredValue(STORAGE_KEY);
+            if (cached && alive) {
+              setData(normalizeDataset(JSON.parse(cached)));
             }
-          } catch (e) { setSyncStatus("local"); }
+          } catch (e) {}
+
+          if (!fbConfig) {
+            if (alive) setSyncStatus("local");
+            return;
+          }
+
+          try {
+            const docRef = getFirestoreDoc(fbConfig);
+            if (!docRef) {
+              if (alive) setSyncStatus("local");
+              return;
+            }
+            unsubscribe = docRef.onSnapshot(
+              (snap) => {
+                if (!alive) return;
+                if (!snap.exists) {
+                  const seed = normalizeDataset(INITIAL_DATA);
+                  docRef.set({ payload: JSON.stringify(seed), updatedAt: Date.now() }).catch(() => {});
+                  setSyncStatus("ok");
+                  setLastSync(new Date());
+                  return;
+                }
+                if (snap.metadata?.hasPendingWrites) return;
+                const payload = snap.data()?.payload;
+                if (typeof payload === "string") {
+                  const normalized = normalizeDataset(JSON.parse(payload));
+                  setData(normalized);
+                  writeStoredValue(STORAGE_KEY, JSON.stringify(normalized)).catch(() => {});
+                  setSyncStatus("ok");
+                  setLastSync(new Date());
+                }
+              },
+              () => {
+                if (alive) setSyncStatus("error");
+              }
+            );
+          } catch (e) {
+            if (alive) setSyncStatus("error");
+          }
         };
-        load();
-        const iv = setInterval(load, 3000);
-        return () => clearInterval(iv);
-      }, []);
+
+        init();
+        return () => {
+          alive = false;
+          if (typeof unsubscribe === "function") unsubscribe();
+        };
+      }, [fbConfig]);
 
       const save = useCallback(async (nd) => {
         setData(nd);
+        const raw = JSON.stringify(nd);
         try {
-          await writeStoredValue(STORAGE_KEY, JSON.stringify(nd));
-          setSyncStatus(typeof window.storage?.set === "function" ? "ok" : "local");
-          setLastSync(new Date());
-        } catch (e) { setSyncStatus("local"); }
-      }, []);
+          await writeStoredValue(STORAGE_KEY, raw);
+        } catch (e) {}
+
+        if (!fbConfig) {
+          setSyncStatus("local");
+          return;
+        }
+        try {
+          const docRef = getFirestoreDoc(fbConfig);
+          if (docRef) {
+            await docRef.set({ payload: raw, updatedAt: Date.now() });
+            setSyncStatus("ok");
+            setLastSync(new Date());
+          } else {
+            setSyncStatus("local");
+          }
+        } catch (e) {
+          setSyncStatus("error");
+        }
+      }, [fbConfig]);
 
       const selParams = params.filter(p => selectedIds.has(p.id));
       const chartData = years.map(yr => {
@@ -486,6 +594,18 @@
         save(normalizeDataset(INITIAL_DATA));
       };
 
+      const applyFirebaseSnippet = () => {
+        const parsed = parseFirebaseSnippet(fbSnippet);
+        if (!parsed) {
+          setFbError("ไม่พบ apiKey หรือ projectId ในข้อความที่วาง");
+          return;
+        }
+        window.localStorage.setItem(FIREBASE_CFG_STORAGE_KEY, JSON.stringify(parsed));
+        setFbError("");
+        setShowFbModal(false);
+        setFbConfig(parsed);
+      };
+
       const css = `
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
     *{box-sizing:border-box;margin:0;padding:0;}
@@ -551,13 +671,20 @@
               <div>
                 <div style={S.label}>ระบบติดตามสภาพแวดล้อมการทำงาน</div>
                 <div style={{ fontSize: 19, fontWeight: 700 }}>Environmental Monitoring Dashboard</div>
-                <div style={{ fontSize: 12, color: t.muted, marginTop: 2 }}>ซันฟู้ด กรุ๊ป — ตรวจประจำปี · บันทึกข้อมูลในเบราว์เซอร์นี้</div>
+                <div style={{ fontSize: 12, color: t.muted, marginTop: 2 }}>
+                  {fbConfig ? "ซันฟู้ด กรุ๊ป — ตรวจประจำปี · ซิงค์ออนไลน์เรียลไทม์ (Firebase)" : "ซันฟู้ด กรุ๊ป — ตรวจประจำปี · บันทึกข้อมูลในเบราว์เซอร์นี้"}
+                </div>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                <div style={{ fontSize: 11, color: syncStatus === "ok" ? t.success : t.muted, display: "flex", alignItems: "center", gap: 5 }}>
-                  <span style={{ width: 7, height: 7, borderRadius: "50%", background: syncStatus === "ok" ? t.success : t.muted, display: "inline-block" }} />
-                  {syncStatus === "ok" ? `ซิงค์ ${lastSync?.toLocaleTimeString("th") || ""}` : "บันทึกในเครื่อง"}
+                <div style={{ fontSize: 11, color: syncStatus === "ok" ? t.success : syncStatus === "error" ? t.danger : t.muted, display: "flex", alignItems: "center", gap: 5 }}>
+                  <span style={{ width: 7, height: 7, borderRadius: "50%", background: syncStatus === "ok" ? t.success : syncStatus === "error" ? t.danger : t.muted, display: "inline-block" }} />
+                  {syncStatus === "ok" ? `ซิงค์ ${lastSync?.toLocaleTimeString("th") || ""}` : syncStatus === "error" ? "ซิงค์คลาวด์ไม่สำเร็จ" : "บันทึกในเครื่อง"}
                 </div>
+                {!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId) && (
+                  <button className="btn btn-ghost" onClick={() => { setFbError(""); setShowFbModal(true); }} style={{ padding: "4px 10px", fontSize: 11 }}>
+                    ⚙️ เชื่อมต่อ Firebase
+                  </button>
+                )}
                 <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
                   {Object.entries(THEMES).map(([k, th]) => (
                     <button key={k} className="tab" onClick={() => setTheme(k)}
@@ -834,6 +961,25 @@
                 <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
                   <button className="btn btn-ghost" onClick={() => setShowAddYear(false)}>ยกเลิก</button>
                   <button className="btn btn-accent" onClick={doAddYear}>+ เพิ่มปี</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* FIREBASE CONFIG MODAL */}
+          {showFbModal && (
+            <div className="modal-overlay" onClick={() => setShowFbModal(false)}>
+              <div className="modal" onClick={e => e.stopPropagation()}>
+                <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 10 }}>⚙️ เชื่อมต่อ Firebase Firestore</div>
+                <div style={{ fontSize: 12, color: t.muted, marginBottom: 12, lineHeight: 1.6 }}>
+                  วางโค้ด <code style={{ color: t.accent }}>firebaseConfig</code> ที่คัดลอกมาจาก Firebase Console เพื่อทดสอบบนเครื่องนี้ (สำหรับให้ทุกเครื่องใช้ร่วมกัน ให้นำค่าไปใส่ในตัวแปร <code style={{ color: t.accent }}>FIREBASE_CONFIG</code> ในไฟล์ index.html)
+                </div>
+                <textarea className="input-field" rows={7} placeholder={'const firebaseConfig = {\n  apiKey: "...",\n  authDomain: "...",\n  projectId: "..."\n};'}
+                  value={fbSnippet} onChange={e => setFbSnippet(e.target.value)} style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, marginBottom: 8 }} />
+                {fbError && <div style={{ fontSize: 11, color: t.danger, marginBottom: 10 }}>{fbError}</div>}
+                <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 8 }}>
+                  <button className="btn btn-ghost" onClick={() => setShowFbModal(false)}>ยกเลิก</button>
+                  <button className="btn btn-accent" onClick={applyFirebaseSnippet}>บันทึกการเชื่อมต่อ</button>
                 </div>
               </div>
             </div>
